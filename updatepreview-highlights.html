@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex">
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christian Antley — Highlights</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#F1E9D6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F1E9D6;
+    --cream-2: #E8DEC4;
+    --ink: #1B1815;
+    --ink-soft: #4A423A;
+    --rule: #C9BEA2;
+    --accent: oklch(0.58 0.14 40);
+    --accent-2: oklch(0.66 0.06 145);
+    --paper-noise: 0.035;
+
+    --ff-display: "Newsreader", Georgia, "Times New Roman", serif;
+    --ff-body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    --ff-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+    --max: 1280px;
+    --gutter: 32px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--ff-body);
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.5;
+    font-feature-settings: "ss01","ss02","cv11";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  body::before {
+    content:"";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    background-image:
+      radial-gradient(rgba(0,0,0,0.5) 0.4px, transparent 0.6px),
+      radial-gradient(rgba(255,255,255,0.4) 0.4px, transparent 0.6px);
+    background-size: 3px 3px, 5px 5px;
+    background-position: 0 0, 1px 2px;
+    opacity: var(--paper-noise);
+    mix-blend-mode: multiply;
+  }
+
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+  /* ---------- NAV ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px);
+    background: color-mix(in oklab, var(--cream) 82%, transparent);
+    border-bottom: 1px solid var(--rule);
+  }
+  .topbar-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 24px;
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+  .mark-glyph {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--accent), color-mix(in oklab, var(--accent) 60%, var(--ink)));
+    position: relative;
+  }
+  .mark-glyph::after {
+    content:""; position:absolute; inset:-5px; border-radius:50%;
+    border: 1px dashed color-mix(in oklab, var(--ink) 40%, transparent);
+    animation: spin 22s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .nav-right { display: flex; align-items: center; gap: 18px; }
+  .nav-back {
+    color: var(--ink); text-decoration: none;
+    position: relative; padding: 2px 0;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .nav-back::after {
+    content:""; position:absolute; left: 0; right: 100%; bottom: -2px;
+    height: 1px; background: var(--ink);
+    transition: right 0.35s cubic-bezier(.2,.7,.2,1);
+  }
+  .nav-back:hover::after { right: 0; }
+  .nav-back .arrow { transition: transform 0.3s ease; }
+  .nav-back:hover .arrow { transform: translateX(-3px); }
+
+  /* ---------- HERO ---------- */
+  .hero { padding: 64px 0 40px; }
+  .hero-eyebrow {
+    font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-soft);
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 36px;
+  }
+  .hero-eyebrow .ar { flex: 1; height: 1px; background: var(--rule); }
+  .hero-title {
+    font-family: var(--ff-display);
+    font-weight: 400;
+    font-variation-settings: "opsz" 60;
+    font-size: clamp(46px, 8vw, 110px);
+    line-height: 0.94;
+    letter-spacing: -0.025em;
+    margin: 0;
+    max-width: 16ch;
+  }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .hero-lede {
+    font-family: var(--ff-display);
+    font-size: clamp(18px, 1.8vw, 24px);
+    line-height: 1.45;
+    max-width: 48ch;
+    color: var(--ink-soft);
+    margin: 32px 0 0;
+    text-wrap: pretty;
+  }
+  .hero-lede em { color: var(--ink); font-style: italic; }
+
+  /* ---------- STATS ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 56px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .stat {
+    padding: 28px 24px;
+    border-right: 1px solid var(--rule);
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 150px;
+  }
+  .stat:last-child { border-right: 0; }
+  .stat:hover { background: color-mix(in oklab, var(--cream-2) 60%, transparent); }
+  .stat-num {
+    font-family: var(--ff-display);
+    font-size: clamp(44px, 5.5vw, 80px);
+    line-height: 1;
+    font-variation-settings: "opsz" 60;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .stat-num span { color: var(--accent); font-style: italic; }
+  .stat-num.stat-word {
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.15;
+    font-style: italic;
+  }
+  .stat-lbl {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+
+  /* ---------- HIGHLIGHTS ---------- */
+  section.chunk { padding: 80px 0; border-bottom: 1px solid var(--rule); }
+  .section-head {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 24px;
+    align-items: baseline;
+    margin-bottom: 48px;
+  }
+  .section-num {
+    font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .section-title {
+    font-family: var(--ff-display);
+    font-weight: 400;
+    font-variation-settings: "opsz" 60;
+    font-size: clamp(34px, 5vw, 60px);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin: 0;
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+
+  .hl-list { display: grid; gap: 0; }
+  .hl-item {
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    gap: 32px;
+    align-items: baseline;
+    padding: 32px 0;
+    border-top: 1px solid var(--rule);
+    transition: background 0.3s ease, padding 0.3s ease;
+    position: relative;
+  }
+  .hl-item:last-child { border-bottom: 1px solid var(--rule); }
+  .hl-item:hover {
+    background: color-mix(in oklab, var(--cream-2) 75%, transparent);
+    padding-left: 12px; padding-right: 12px;
+  }
+  .hl-tag {
+    font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .hl-body {
+    font-family: var(--ff-display); font-weight: 400;
+    font-size: clamp(22px, 2.4vw, 32px);
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+  .hl-body em { font-style: italic; color: var(--accent); }
+  .hl-side {
+    font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--ink-soft);
+    text-align: right; white-space: nowrap;
+  }
+
+  /* ---------- QUOTE ---------- */
+  .quote { padding: 80px 0; border-bottom: 1px solid var(--rule); }
+  .quote-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 48px;
+  }
+  .quote-side {
+    font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-soft); line-height: 1.6;
+  }
+  .quote-side strong { color: var(--ink); font-weight: 500; }
+  .quote-body { max-width: 64ch; }
+  .quote-hero {
+    font-family: var(--ff-display);
+    font-weight: 400;
+    font-variation-settings: "opsz" 60;
+    font-size: clamp(26px, 3.2vw, 42px);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .quote-hero em { font-style: italic; color: var(--accent); }
+  .quote-hero .qm {
+    font-family: var(--ff-display); font-style: italic;
+    font-size: 1.5em; line-height: 0; color: var(--accent);
+    margin-right: 4px; vertical-align: -0.12em;
+  }
+  .quote-sig {
+    margin-top: 36px; padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    display: flex; align-items: baseline; gap: 14px;
+  }
+  .quote-sig .name { font-family: var(--ff-display); font-size: 20px; }
+  .quote-sig .role {
+    font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+
+  /* ---------- CTA ---------- */
+  .cta { padding: 88px 0 72px; }
+  .cta-title {
+    font-family: var(--ff-display); font-weight: 400;
+    font-variation-settings: "opsz" 72;
+    font-size: clamp(48px, 8vw, 116px);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    margin: 0 0 40px;
+  }
+  .cta-title em { font-style: italic; color: var(--accent); }
+  .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 14px 20px; border-radius: 999px;
+    border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  }
+  .btn:hover { background: var(--ink); color: var(--cream); transform: translateY(-1px); }
+  .btn.primary { background: var(--ink); color: var(--cream); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--cream); }
+  .btn .arrow { transition: transform 0.3s ease; }
+  .btn:hover .arrow { transform: translate(3px, -3px); }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    padding: 28px 0 40px;
+    font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-soft);
+    border-top: 1px solid var(--rule);
+  }
+  footer .foot-inner { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+
+  /* ---------- REVEAL ---------- */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat { border-bottom: 1px solid var(--rule); }
+    .stat:nth-child(2) { border-right: 0; }
+    .section-head { grid-template-columns: 1fr; gap: 8px; margin-bottom: 28px; }
+    .hl-item { grid-template-columns: 1fr; gap: 8px; }
+    .hl-side { text-align: left; }
+    .quote-grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="mark">
+      <div class="mark-glyph" aria-hidden="true"></div>
+      <span>Christian Antley</span>
+    </div>
+    <div class="nav-right">
+      <a class="nav-back" href="index.html"><span class="arrow">←</span> Full portfolio</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-eyebrow"><span>The short version</span><span class="ar"></span><span>Highlights only</span></div>
+    <h1 class="hero-title">The <em>highlights,</em> in sixty seconds.</h1>
+    <p class="hero-lede">Six years of creative project management, distilled. For the full story — <em>roles, references, and the receipts</em> — head to the complete portfolio.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-num">6<span>+</span></div><div class="stat-lbl">Years<br>experience</div></div>
+      <div class="stat"><div class="stat-num">200<span>+</span></div><div class="stat-lbl">Client<br>projects</div></div>
+      <div class="stat"><div class="stat-num">$175K<span>+</span></div><div class="stat-lbl">Animation<br>managed</div></div>
+      <div class="stat"><div class="stat-num stat-word">Pfizer<br>People.ai</div><div class="stat-lbl">Enterprise<br>clients</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HIGHLIGHTS -->
+<section class="chunk">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-num">§ 01 — Selected wins</div>
+      <h2 class="section-title">A few <em>proud moments.</em></h2>
+    </div>
+    <div class="hl-list">
+      <div class="hl-item reveal">
+        <div class="hl-tag">Managed</div>
+        <div class="hl-body">Ran <em>30+ accounts</em> and <em>$175K+</em> in animation across a 40+ person production team of animators, writers, and designers.</div>
+        <div class="hl-side">Instinct Animations · 2023—2024</div>
+      </div>
+      <div class="hl-item reveal">
+        <div class="hl-tag">Delivered</div>
+        <div class="hl-body">Asset intake, QA, and client-ready delivery of <em>80+ animations</em> in a fast-turnaround production pipeline.</div>
+        <div class="hl-side">2Tall Animation · Apr 2026</div>
+      </div>
+      <div class="hl-item reveal">
+        <div class="hl-tag">Scaled</div>
+        <div class="hl-body">Co-owns a client services business — <em>200+ engagements</em> and revenue <em>tripled</em> over three years.</div>
+        <div class="hl-side">findyara · 2019—Now</div>
+      </div>
+      <div class="hl-item reveal">
+        <div class="hl-tag">Built</div>
+        <div class="hl-body">Hand-built a custom <em>Notion dashboard</em> that replaced the team's PM software and saved hours every week.</div>
+        <div class="hl-side">Instinct Animations</div>
+      </div>
+      <div class="hl-item reveal">
+        <div class="hl-tag">Streamlined</div>
+        <div class="hl-body">Mapped a 22-step client journey — <em>75% less comms overhead</em>, 5–7 hours reclaimed per engagement.</div>
+        <div class="hl-side">findyara</div>
+      </div>
+      <div class="hl-item reveal">
+        <div class="hl-tag">Certified</div>
+        <div class="hl-body">Asana <em>Workflow Specialist</em>.</div>
+        <div class="hl-side">Apr 2026</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote">
+  <div class="wrap">
+    <div class="quote-grid">
+      <div class="quote-side reveal">
+        <strong>On the record</strong><br>
+        LinkedIn reference<br>
+        Jun 2024
+      </div>
+      <div class="quote-body reveal">
+        <p class="quote-hero">
+          <span class="qm">“</span>One of the best Project Managers I've ever worked with. He <em>revolutionised our entire project management department</em> — a very proactive problem solver, and preventer.”
+        </p>
+        <div class="quote-sig">
+          <span class="name">Steve Pope</span>
+          <span class="role">Founder · Instinct Animations</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap">
+    <h2 class="cta-title reveal">Want the <em>whole</em> story?</h2>
+    <div class="cta-actions reveal">
+      <a class="btn primary" href="index.html">See the full portfolio <span class="arrow">↗</span></a>
+      <a class="btn" href="mailto:christian.antley01@gmail.com">Get in touch <span class="arrow">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div>© Christian Antley, 2026</div>
+    <div>Highlights — the short version</div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transitionDelay = ((i % 5) * 70) + 'ms';
+    io.observe(el);
+  });
+</script>
+</body>
+</html>
