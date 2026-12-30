@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ridge Run — Christian Antley</title>
+<meta name="description" content="Ridge Run: a tiny endless-runner game. Jump the rocks and pines along a North Carolina ridgeline.">
+<meta name="theme-color" content="#F1E9D6">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Instrument+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F1E9D6;
+    --cream-2: #E8DEC4;
+    --ink: #1B1815;
+    --ink-soft: #4A423A;
+    --rule: #C9BEA2;
+    --accent: #B5532F;
+    --sage: #8FA58B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--cream); color: var(--ink); }
+  body {
+    font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 28px 20px 40px;
+  }
+  .wrap { width: 100%; max-width: 860px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+    padding-bottom: 14px; border-bottom: 1px solid var(--rule);
+  }
+  .top a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--accent); padding-bottom: 1px; }
+  h1 {
+    font-family: "Newsreader", Georgia, serif; font-weight: 400;
+    font-size: clamp(38px, 7vw, 68px); letter-spacing: -.02em; line-height: 1; margin: 36px 0 10px;
+  }
+  h1 em { color: var(--accent); }
+  .lede { margin: 0 0 24px; color: var(--ink-soft); max-width: 52ch; line-height: 1.5; }
+  .stage {
+    position: relative; border: 1px solid var(--rule); background: var(--cream-2);
+    border-radius: 4px; overflow: hidden; user-select: none; -webkit-user-select: none;
+  }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; }
+  .hud {
+    display: flex; justify-content: space-between; margin-top: 12px;
+    font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .hud b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .help { margin-top: 18px; font-size: 14px; color: var(--ink-soft); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="/">← christianantley.com</a>
+    <span>Side project</span>
+  </div>
+
+  <h1>Ridge <em>Run.</em></h1>
+  <p class="lede">A tiny endless runner. Keep moving along the ridgeline, hop the rocks and pines, and see how far you get.</p>
+
+  <div class="stage" id="stage">
+    <canvas id="c" width="800" height="260" role="img" aria-label="Ridge Run game. A hiker runs along a ridgeline; jump over rocks and pine trees."></canvas>
+  </div>
+
+  <div class="hud">
+    <span>Distance <b id="score">0</b> m</span>
+    <span>Best <b id="best">0</b> m</span>
+  </div>
+  <p class="help">Press <b>Space</b> or <b>↑</b> to jump, or tap the game on a phone. Hold the jump a moment longer for a higher hop.</p>
+  <div class="sr" id="live" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  var scoreEl = document.getElementById('score');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+
+  var W = 800, H = 260, GROUND = 205;
+  var COLORS = {
+    cream: '#F1E9D6', cream2: '#E8DEC4', ink: '#1B1815', soft: '#4A423A',
+    accent: '#B5532F', sage: '#8FA58B', ridgeFar: '#CFC6AE', ridgeNear: '#B9B79C', ground: '#7A6B4F'
+  };
+
+  // High score (storage can be blocked, so always wrap it)
+  var best = 0;
+  try { best = parseInt(localStorage.getItem('ridgeRunBest') || '0', 10) || 0; } catch (e) {}
+  bestEl.textContent = best;
+
+  // Hi-DPI sizing
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
+  var GRAVITY = 2000;      // px/s^2
+  var JUMP_V = -640;       // px/s
+  var HOLD_GRAVITY = 1300; // lighter gravity while jump is held and rising
+
+  var state, player, obstacles, speed, dist, spawnIn, t, last, holding, clouds, flash;
+
+  function reset() {
+    state = 'ready';
+    player = { x: 70, y: GROUND, vy: 0, w: 24, h: 44, onGround: true };
+    obstacles = [];
+    speed = 300;
+    dist = 0;
+    spawnIn = 0.9;
+    t = 0;
+    holding = false;
+    flash = 0;
+    clouds = [{ x: 120, y: 40, s: 1 }, { x: 420, y: 68, s: .8 }, { x: 690, y: 34, s: 1.1 }];
+    scoreEl.textContent = '0';
+  }
+  reset();
+
+  function jump() {
+    if (state === 'ready') { state = 'running'; }
+    if (state === 'over') {
+      if (performance.now() - overAt > 350) { reset(); state = 'running'; }
+      else return;
+    }
+    if (state === 'running' && player.onGround) {
+      player.vy = JUMP_V;
+      player.onGround = false;
+    }
+    holding = true;
+  }
+  function release() { holding = false; }
+
+  var overAt = 0;
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === ' ') {
+      e.preventDefault();
+      if (!e.repeat) jump();
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === ' ') release();
+  });
+  canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+
+  function spawn() {
+    var pine = Math.random() < 0.45;
+    var o;
+    if (pine) {
+      var h = 46 + Math.random() * 26;
+      o = { type: 'pine', x: W + 20, w: 26, h: h };
+    } else {
+      var w = 22 + Math.random() * 20;
+      o = { type: 'rock', x: W + 20, w: w, h: 16 + Math.random() * 14 };
+    }
+    obstacles.push(o);
+    // Gap grows with speed so every obstacle stays clearable
+    var airDist = (2 * Math.abs(JUMP_V) / GRAVITY) * speed;
+    var gap = airDist + 140 + Math.random() * 260;
+    spawnIn = gap / speed;
+  }
+
+  function hit(o) {
+    // Slightly forgiving hitboxes
+    var px = player.x + 4, pw = player.w - 8;
+    var py = player.y - player.h + 4, ph = player.h - 6;
+    var ox = o.x + (o.type === 'pine' ? 6 : 3);
+    var ow = o.w - (o.type === 'pine' ? 12 : 6);
+    var oy = GROUND - o.h + (o.type === 'pine' ? 8 : 2);
+    var oh = o.h - (o.type === 'pine' ? 8 : 2);
+    return px < ox + ow && px + pw > ox && py < oy + oh && py + ph > oy;
+  }
+
+  function endGame() {
+    state = 'over';
+    overAt = performance.now();
+    var m = Math.floor(dist / 10);
+    if (m > best) {
+      best = m;
+      try { localStorage.setItem('ridgeRunBest', String(best)); } catch (e) {}
+      bestEl.textContent = best;
+    }
+    liveEl.textContent = 'Game over. You ran ' + m + ' meters. Best ' + best + ' meters.';
+  }
+
+  function update(dt) {
+    t += dt;
+    for (var i = 0; i < clouds.length; i++) {
+      clouds[i].x -= 12 * clouds[i].s * dt;
+      if (clouds[i].x < -80) clouds[i].x = W + 60 + Math.random() * 100;
+    }
+    if (state !== 'running') return;
+
+    speed = Math.min(300 + dist / 40, 720);
+    dist += speed * dt;
+    scoreEl.textContent = Math.floor(dist / 10);
+
+    // Player physics
+    var g = (holding && player.vy < 0) ? HOLD_GRAVITY : GRAVITY;
+    player.vy += g * dt;
+    player.y += player.vy * dt;
+    if (player.y >= GROUND) { player.y = GROUND; player.vy = 0; player.onGround = true; }
+
+    // Obstacles
+    spawnIn -= dt;
+    if (spawnIn <= 0) spawn();
+    for (var j = obstacles.length - 1; j >= 0; j--) {
+      var o = obstacles[j];
+      o.x -= speed * dt;
+      if (o.x + o.w < -10) { obstacles.splice(j, 1); continue; }
+      if (hit(o)) { endGame(); flash = 1; break; }
+    }
+  }
+
+  // ---------- drawing ----------
+  function ridge(color, base, amp, period, offset) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND);
+    for (var x = 0; x <= W; x += 8) {
+      var y = base - Math.abs(Math.sin((x + offset) / period)) * amp - Math.sin((x + offset) / (period * 0.37)) * amp * 0.12;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, GROUND);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawCloud(c) {
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    var s = c.s;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 34 * s, 10 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(c.x + 20 * s, c.y - 6 * s, 20 * s, 9 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawPlayer() {
+    var x = player.x, y = player.y;
+    var stride = player.onGround && state === 'running' ? Math.sin(t * 22) : 0;
+    ctx.save();
+    // legs
+    ctx.fillStyle = COLORS.soft;
+    if (player.onGround) {
+      ctx.fillRect(x + 5, y - 16, 6, 16 + (stride > 0 ? -3 : 0));
+      ctx.fillRect(x + 13, y - 16, 6, 16 + (stride > 0 ? 0 : -3));
+    } else {
+      ctx.fillRect(x + 3, y - 14, 7, 11);
+      ctx.fillRect(x + 14, y - 16, 7, 9);
+    }
+    // backpack
+    ctx.fillStyle = COLORS.accent;
+    ctx.fillRect(x - 3, y - 36, 9, 18);
+    // torso
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillRect(x + 3, y - 38, 17, 24);
+    // head + sunglasses
+    ctx.fillStyle = '#D9A988';
+    ctx.fillRect(x + 6, y - 50, 14, 13);
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillRect(x + 12, y - 46, 9, 4);
+    ctx.fillRect(x + 6, y - 52, 14, 4);
+    ctx.restore();
+  }
+
+  function drawObstacle(o) {
+    var x = o.x, base = GROUND;
+    if (o.type === 'rock') {
+      ctx.fillStyle = COLORS.soft;
+      ctx.beginPath();
+      ctx.moveTo(x, base);
+      ctx.lineTo(x + o.w * 0.15, base - o.h * 0.7);
+      ctx.lineTo(x + o.w * 0.45, base - o.h);
+      ctx.lineTo(x + o.w * 0.85, base - o.h * 0.6);
+      ctx.lineTo(x + o.w, base);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = '#5E6F58';
+      var tiers = 3, th = o.h / tiers;
+      for (var i = 0; i < tiers; i++) {
+        var top = base - o.h + i * th * 0.85;
+        var half = (o.w / 2) * (0.55 + i * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(x + o.w / 2, top);
+        ctx.lineTo(x + o.w / 2 + half, top + th * 1.15);
+        ctx.lineTo(x + o.w / 2 - half, top + th * 1.15);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = COLORS.ink;
+      ctx.fillRect(x + o.w / 2 - 2, base - 6, 4, 6);
+    }
+  }
+
+  // On narrow screens the canvas is scaled down, so enlarge in-game text to stay readable
+  function k() { return Math.min(1.7, Math.max(1, 560 / (canvas.clientWidth || W))); }
+
+  function centerText(txt, y, size, color) {
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.font = Math.round(size * k()) + 'px "Newsreader", Georgia, serif';
+    ctx.fillText(txt, W / 2, y);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // sky
+    ctx.fillStyle = COLORS.cream2;
+    ctx.fillRect(0, 0, W, H);
+    for (var i = 0; i < clouds.length; i++) drawCloud(clouds[i]);
+
+    // parallax ridges
+    ridge(COLORS.ridgeFar, GROUND - 40, 70, 130, dist * 0.05);
+    ridge(COLORS.ridgeNear, GROUND - 10, 48, 90, dist * 0.12);
+
+    // ground
+    ctx.fillStyle = COLORS.ground;
+    ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillRect(0, GROUND, W, 2);
+    // ground ticks to sell the motion
+    ctx.fillStyle = 'rgba(27,24,21,.35)';
+    var off = (dist % 60);
+    for (var x = -off; x < W; x += 60) ctx.fillRect(x, GROUND + 14, 14, 2);
+    for (var x2 = -((dist * 1.3) % 90); x2 < W; x2 += 90) ctx.fillRect(x2 + 30, GROUND + 30, 8, 2);
+
+    for (var j = 0; j < obstacles.length; j++) drawObstacle(obstacles[j]);
+    drawPlayer();
+
+    // live distance in-canvas
+    ctx.textAlign = 'right';
+    ctx.fillStyle = COLORS.soft;
+    ctx.font = '500 ' + Math.round(14 * k()) + 'px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(Math.floor(dist / 10) + ' m', W - 16, 26);
+
+    if (state === 'ready') {
+      centerText('Ridge Run', 92, 40, COLORS.ink);
+      centerText('Tap or press Space to start', 126, 20, COLORS.soft);
+    } else if (state === 'over') {
+      ctx.fillStyle = 'rgba(241,233,214,.6)';
+      ctx.fillRect(0, 0, W, GROUND);
+      centerText('Tumbled off the trail', 92, 36, COLORS.ink);
+      centerText(Math.floor(dist / 10) + ' m — tap or press Space to run again', 126, 20, COLORS.accent);
+    }
+  }
+
+  // ---------- main loop ----------
+  function frame(now) {
+    if (!last) last = now;
+    var dt = Math.min((now - last) / 1000, 0.05); // clamp so tab switches don't teleport
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', function () { last = 0; });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
